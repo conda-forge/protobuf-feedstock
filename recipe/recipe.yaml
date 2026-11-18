@@ -62,7 +62,7 @@ source:
     file_name: ${{ bz_fn }}
 
 build:
-  number: 1
+  number: 2
   # Protobuf uses a POSIX-only mutex in the free-threaded Python extension.
   skip: win and is_freethreading
   variant:
