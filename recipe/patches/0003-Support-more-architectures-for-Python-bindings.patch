@@ -1,0 +1,183 @@
+From 9c985d2bd8d2e39ff29e5d5ce2059831f9c43221 Mon Sep 17 00:00:00 2001
+From: "H. Vetinari" <h.vetinari@gmx.com>
+Date: Sun, 14 Jul 2024 22:44:55 +1100
+Subject: [PATCH 03/10] Support more architectures for Python bindings
+
+* enable win-64 and win-arm64 as a target for python bindings
+* Add osx-64, linux-ppc64le & linux-riscv64 as supported wheel tags
+* Add ppc64le to python/dist ABI suffix map
+  conda-forge's bazel-toolchain sets CONDA_BAZEL_TOOLCHAIN_PPC64LE_CPU=ppc,
+  so the target platform uses @platforms//cpu:ppc. Upstream only lists
+  ppc64le in _cpu_constraints, causing _get_cpu_name to fail with
+  "Protobuf: Unknown CPU for target platform" on linux_ppc64le builds.
+
+Co-Authored-By: Julien Jerphanion <git@jjerphan.xyz>
+Co-Authored-By: Clay Warren <claywarren@users.noreply.github.com>
+Co-Authored-By: H. Vetinari <h.vetinari@gmx.com>
+---
+ build_defs/BUILD.bazel  |  9 +++++++
+ python/BUILD.bazel      |  2 --
+ python/dist/BUILD.bazel | 53 ++++++++++++++++++++++++++++++++++++++++-
+ python/dist/dist.bzl    | 10 +++++++-
+ 4 files changed, 70 insertions(+), 4 deletions(-)
+
+diff --git a/build_defs/BUILD.bazel b/build_defs/BUILD.bazel
+index 8591747933..8ee93f7fa5 100644
+--- a/build_defs/BUILD.bazel
++++ b/build_defs/BUILD.bazel
+@@ -35,6 +35,15 @@ platform(
+     ],
+ )
+ 
++platform(
++    name = "arm64_windows-clang-cl",
++    constraint_values = [
++        "@platforms//cpu:arm64",
++        "@platforms//os:windows",
++        "@rules_cc//cc/private/toolchain:clang-cl",
++    ],
++)
++
+ platform(
+     name = "x64_windows-msvc-cl",
+     constraint_values = PLATFORMS["win64"] + [
+diff --git a/python/BUILD.bazel b/python/BUILD.bazel
+index ba619aa006..d9f34af261 100644
+--- a/python/BUILD.bazel
++++ b/python/BUILD.bazel
+@@ -73,8 +73,6 @@ config_setting(
+ )
+ 
+ _message_target_compatible_with = {
+-    "@system_python//:none": ["@platforms//:incompatible"],
+-    "@system_python//:unsupported": ["@platforms//:incompatible"],
+     "//conditions:default": [],
+ }
+ 
+diff --git a/python/dist/BUILD.bazel b/python/dist/BUILD.bazel
+index 8abf7e3616..26c9712817 100644
+--- a/python/dist/BUILD.bazel
++++ b/python/dist/BUILD.bazel
+@@ -69,6 +69,44 @@ config_setting(
+     },
+ )
+ 
++config_setting(
++    name = "linux_ppc64le_release",
++    flag_values = {
++        "//toolchain:release": "True",
++    },
++    values = {"cpu": "linux-ppc"},
++)
++
++config_setting(
++    name = "linux_ppc64le_local",
++    constraint_values = [
++        "@platforms//os:linux",
++        "@platforms//cpu:ppc",
++    ],
++    flag_values = {
++        "//toolchain:release": "False",
++    },
++)
++
++config_setting(
++    name = "linux_riscv64_release",
++    flag_values = {
++        "//toolchain:release": "True",
++    },
++    values = {"cpu": "linux-riscv64"},
++)
++
++config_setting(
++    name = "linux_riscv64_local",
++    constraint_values = [
++        "@platforms//os:linux",
++        "@platforms//cpu:riscv64",
++    ],
++    flag_values = {
++        "//toolchain:release": "False",
++    },
++)
++
+ config_setting(
+     name = "linux_x86_64_release",
+     constraint_values = [
+@@ -243,6 +281,14 @@ selects.config_setting_group(
+     ],
+ )
+ 
++config_setting(
++    name = "windows_aarch64",
++    constraint_values = [
++        "@platforms//cpu:arm64",
++        "@platforms//os:windows",
++    ],
++)
++
+ pkg_files(
+     name = "generated_wkt",
+     srcs = [
+@@ -376,12 +422,18 @@ py_wheel(
+         ":linux_x86_64_release": "manylinux2014_x86_64",
+         ":linux_aarch64_local": "linux_aarch64",
+         ":linux_aarch64_release": "manylinux2014_aarch64",
++        ":linux_ppc64le_local": "linux_ppc64le",
++        ":linux_ppc64le_release": "manylinux2014_ppc64le",
++        ":linux_riscv64_local": "linux_riscv64",
++        ":linux_riscv64_release": "manylinux2014_riscv64",
+         ":linux_s390x_local": "linux_s390x",
+         ":linux_s390x_release": "manylinux2014_s390x",
+         ":osx_universal2": "macosx_10_9_universal2",
++        ":osx_x86_64": "macosx_11_0_x86_64",
+         ":osx_aarch64": "macosx_11_0_arm64",
+         ":windows_x86_32": "win32",
+         ":windows_x86_64": "win_amd64",
++        ":windows_aarch64": "win_arm64",
+         "//conditions:default": "any",
+     }),
+     python_requires = ">=3.10",
+@@ -399,7 +451,6 @@ py_wheel(
+         "src/",
+     ],
+     target_compatible_with = select({
+-        "@system_python//:none": ["@platforms//:incompatible"],
+         "//conditions:default": [],
+     }),
+     version = PROTOBUF_PYTHON_VERSION,
+diff --git a/python/dist/dist.bzl b/python/dist/dist.bzl
+index 2aca2f1868..92ef841401 100644
+--- a/python/dist/dist.bzl
++++ b/python/dist/dist.bzl
+@@ -24,7 +24,7 @@ def _get_suffix(ctx, limited_api, python_version):
+             return ".pyd"
+         if cpu == "x86_32":
+             abi = "win32"
+-        elif cpu == "x86_64":
++        elif cpu == "x86_64" or "x64_windows" in cpu:
+             abi = "win_amd64"
+         else:
+             fail("Unsupported CPU: " + cpu)
+@@ -42,6 +42,12 @@ def _get_suffix(ctx, limited_api, python_version):
+                 abi = "x86_64-linux-gnu"
+             elif cpu == "aarch64":
+                 abi = "aarch64-linux-gnu"
++            elif cpu == "ppc":
++                abi = "powerpc64le-linux-gnu"
++            elif cpu == "ppc64le":
++                abi = "powerpc64le-linux-gnu"
++            elif cpu == "riscv64":
++                abi = "riscv64-linux-gnu"
+             elif cpu == "s390x":
+                 abi = "s390x-linux-gnu"
+             else:
+@@ -163,7 +169,9 @@ py_dist_module = rule(
+                 "x86_64": "@platforms//cpu:x86_64",
+                 "x86_32": "@platforms//cpu:x86_32",
+                 "s390x": "@platforms//cpu:s390x",
++                "ppc": "@platforms//cpu:ppc",
+                 "ppc64le": "@platforms//cpu:ppc64le",
++                "riscv64": "@platforms//cpu:riscv64",
+             },
+         ),
+     },

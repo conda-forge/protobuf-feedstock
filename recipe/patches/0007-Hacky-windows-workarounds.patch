@@ -1,7 +1,7 @@
-From 54a3e2e43861c8e49aa96a94cbb5f6155b246556 Mon Sep 17 00:00:00 2001
+From 57952c8a77d4845cd8759c36916eaddd84478739 Mon Sep 17 00:00:00 2001
 From: "Uwe L. Korn" <uwe.korn@quantco.com>
 Date: Wed, 18 Sep 2024 11:54:27 +0200
-Subject: [PATCH 10/14] Hacky windows workarounds
+Subject: [PATCH 07/10] Hacky windows workarounds
 
 ---
  python/dist/system_python.bzl | 6 +++---

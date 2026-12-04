@@ -1,7 +1,7 @@
-From 4cc13ed1e26db59e5f182381d59c1b11245f6617 Mon Sep 17 00:00:00 2001
+From eafecff43cba8fa26666b2610b4c49d0eaf5d7f7 Mon Sep 17 00:00:00 2001
 From: "H. Vetinari" <h.vetinari@gmx.com>
 Date: Mon, 3 Mar 2025 11:59:27 +1100
-Subject: [PATCH 12/14] unvendor abseil/zlib
+Subject: [PATCH 09/10] unvendor abseil/zlib
 
 depends on putting tensorflow infrastructure in place, see feedstock build scripts
 ---
