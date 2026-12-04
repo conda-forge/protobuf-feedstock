@@ -1,7 +1,7 @@
-From ab7adf9b30c00bbd56e0c37548f16d2eee13dbcd Mon Sep 17 00:00:00 2001
+From e1794e5c960dec77bf9f07cbb64ca029456b2d33 Mon Sep 17 00:00:00 2001
 From: Sherman Siu <s8siu@uwaterloo.ca>
 Date: Thu, 5 Nov 2026 17:47:08 -0500
-Subject: [PATCH 09/14] Support free-threaded Unix wheel packaging
+Subject: [PATCH 06/10] Support free-threaded Unix wheel packaging
 
 Select CPython-specific wheel ABIs when the limited API is disabled,
 including the t suffix for free-threaded builds. Accept EXT_SUFFIX from
@@ -45,10 +45,10 @@ index ec9185c636..ae94f5f9eb 100644
      name = "limited_api",
      build_setting_default = True,
 diff --git a/python/dist/BUILD.bazel b/python/dist/BUILD.bazel
-index ee672205c0..c672d7cc38 100644
+index 26c9712817..2b880b033f 100644
 --- a/python/dist/BUILD.bazel
 +++ b/python/dist/BUILD.bazel
-@@ -371,6 +371,8 @@ genrule(
+@@ -398,6 +398,8 @@ genrule(
  py_wheel(
      name = "binary_wheel",
      abi = select({
@@ -58,7 +58,7 @@ index ee672205c0..c672d7cc38 100644
      }),
      author = "protobuf@googlegroups.com",
 diff --git a/python/dist/dist.bzl b/python/dist/dist.bzl
-index 084f8f0f7f..2bf4adb77e 100644
+index 92ef841401..35dec71508 100644
 --- a/python/dist/dist.bzl
 +++ b/python/dist/dist.bzl
 @@ -17,6 +17,9 @@ def _get_cpu_name(ctx):
@@ -71,7 +71,7 @@ index 084f8f0f7f..2bf4adb77e 100644
      os = _get_os_name(ctx)
      cpu = _get_cpu_name(ctx)
      if os == "windows":
-@@ -149,6 +152,7 @@ py_dist_module = rule(
+@@ -151,6 +154,7 @@ py_dist_module = rule(
              mandatory = True,
              cfg = _py_multiarch_transition,
          ),

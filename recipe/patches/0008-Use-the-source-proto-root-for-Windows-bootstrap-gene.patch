@@ -1,7 +1,7 @@
-From a57ed4dc9a0f1636b1ec730122276dfc78898894 Mon Sep 17 00:00:00 2001
+From ca026d394e73d44a8170f3ada140a418e594ba31 Mon Sep 17 00:00:00 2001
 From: Sherman Siu <s8siu@uwaterloo.ca>
 Date: Fri, 6 Nov 2026 16:38:57 -0500
-Subject: [PATCH 11/14] Use the source proto root for Windows bootstrap
+Subject: [PATCH 08/10] Use the source proto root for Windows bootstrap
  generation
 
 The feedstock builds the pinned Protobuf source as the main workspace.
