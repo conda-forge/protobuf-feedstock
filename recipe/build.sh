@@ -63,6 +63,8 @@ export BAZEL="$(pwd)/../bazel-standalone"
     --extra_toolchains=//bazel_toolchain:cc_cf_toolchain \
     --extra_toolchains=//bazel_toolchain:cc_cf_host_toolchain \
     --crosstool_top=//bazel_toolchain:toolchain \
+    --copt=-Wno-error \
+    --host_copt=-Wno-error \
     ${EXTRA_BAZEL_ARGS:-} \
     ${PYTHON_ABI_ARGS[@]+"${PYTHON_ABI_ARGS[@]}"} \
     --cpu=${TARGET_CPU} \
