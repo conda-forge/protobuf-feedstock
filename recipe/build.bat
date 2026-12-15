@@ -56,8 +56,6 @@ for %%f in ("dist\BUILD.bazel" "dist\dist.bzl") do (
 :: https://github.com/protocolbuffers/protobuf/issues/22313
 sed -i "s|SUPPORTED_PYTHON_VERSIONS\[-1\]|\"%PY_VER%\"|g" "..\MODULE.bazel"
 if %ERRORLEVEL% neq 0 exit 1
-sed -i 's/\(bazel_dep(name *= *"rules_python", *version *= *"\)[^"]*\(")\)/\11.6.0\2/' ../MODULE.bazel
-if %ERRORLEVEL% neq 0 exit 1
 
 ..\bazel %OUTPUT_BASE% build %BAZEL_PLATFORM_FLAGS% ^
     --linkopt "/LIBPATH:%PREFIX%\libs" ^
