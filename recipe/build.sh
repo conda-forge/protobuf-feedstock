@@ -53,9 +53,6 @@ done
 # https://github.com/protocolbuffers/protobuf/issues/22313
 sed -i "s|SUPPORTED_PYTHON_VERSIONS\[-1\]|\"${PY_VER}\"|g" ../MODULE.bazel
 
-# Upgrade to a newer rules_python (required for 3.14 support)
-sed -i 's/\(bazel_dep(name *= *"rules_python", *version *= *"\)[^"]*\(")\)/\11.6.0\2/' ../MODULE.bazel
-
 export BAZEL="$(pwd)/../bazel-standalone"
 # The guarded array expansion below supports empty arrays under set -u on Bash 3.2.
 ../bazel-standalone-* build \
@@ -66,6 +63,8 @@ export BAZEL="$(pwd)/../bazel-standalone"
     --extra_toolchains=//bazel_toolchain:cc_cf_toolchain \
     --extra_toolchains=//bazel_toolchain:cc_cf_host_toolchain \
     --crosstool_top=//bazel_toolchain:toolchain \
+    --copt=-Wno-error \
+    --host_copt=-Wno-error \
     ${EXTRA_BAZEL_ARGS:-} \
     ${PYTHON_ABI_ARGS[@]+"${PYTHON_ABI_ARGS[@]}"} \
     --cpu=${TARGET_CPU} \
