@@ -10,7 +10,7 @@ context:
   lib_major: 7
   bz_url: https://github.com/bazelbuild/bazel/releases/download
   bz_ver: 8.7.0
-  bz_artefact: ${{ "bazel_nojdk" if unix else "bazel" }}
+  bz_artefact: ${{ "bazel_nojdk" if build_platform in ["linux-64", "linux-aarch64", "osx-64", "osx-arm64"] else "bazel" }}
   bz_fn: ${{ "bazel-standalone-" ~ bz_ver  if unix else "bazel.exe" }}
   # Windows ARM64 runs the x86-64 Bazel binary under emulation.
   bz_arch: ${{ "linux-x86_64" if build_platform == "linux-64" else
